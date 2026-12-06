@@ -65,9 +65,9 @@ export function AgentTerminal() {
 
   return (
     <div className="relative">
-      <div className="absolute -inset-6 -z-10 rounded-3xl bg-gradient-to-br from-brand/25 via-transparent to-brand-2/20 blur-2xl" />
+      <div className="absolute -inset-4 -z-10 rounded-3xl sm:-inset-6 bg-gradient-to-br from-brand/25 via-transparent to-brand-2/20 blur-2xl" />
       <div className="gradient-ring shadow-2xl shadow-brand/10">
-        <div className="gradient-ring-inner overflow-hidden font-mono text-[13px]">
+        <div className="gradient-ring-inner overflow-hidden font-mono text-xs sm:text-[13px]">
           <div className="flex items-center gap-2 border-b px-4 py-3">
             <span className="size-2.5 rounded-full bg-red-400/70" />
             <span className="size-2.5 rounded-full bg-amber-400/70" />
@@ -76,7 +76,7 @@ export function AgentTerminal() {
               ~/portpos — how a change ships
             </span>
           </div>
-          <div className="space-y-2 p-5 leading-relaxed">
+          <div className="space-y-2 p-4 leading-relaxed sm:p-5">
             {LINES.map((item, i) => {
               const done = i < current;
               const active = i === current;

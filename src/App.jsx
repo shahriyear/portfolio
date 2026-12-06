@@ -9,8 +9,10 @@ import {
   GraduationCap,
   Mail,
   MapPin,
+  Menu,
   ScanSearch,
   Users,
+  X,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -79,12 +81,12 @@ export default function App() {
 /* ---------- Layout ---------- */
 
 function Container({ className, children }) {
-  return <div className={cn("mx-auto w-full max-w-5xl px-6", className)}>{children}</div>;
+  return <div className={cn("mx-auto w-full max-w-5xl px-5 sm:px-6", className)}>{children}</div>;
 }
 
 function Section({ id, eyebrow, title, description, background, children }) {
   return (
-    <section id={id} className="relative isolate scroll-mt-20 py-20 sm:py-28">
+    <section id={id} className="relative isolate scroll-mt-20 py-16 sm:py-28">
       {background === "dots" && (
         <div aria-hidden="true" className="bg-dots mask-radial absolute inset-0 -z-10 opacity-70" />
       )}
@@ -95,7 +97,7 @@ function Section({ id, eyebrow, title, description, background, children }) {
         />
       )}
       <Container>
-        <Reveal className="mb-12 max-w-2xl">
+        <Reveal className="mb-8 max-w-2xl sm:mb-12">
           <p className="flex items-center gap-2 font-mono text-xs tracking-wider text-brand uppercase">
             <span className="h-px w-6 bg-gradient-to-r from-brand to-brand-2" />
             {eyebrow}
@@ -121,6 +123,7 @@ function ExternalLink({ href, children, ...props }) {
 
 function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -129,16 +132,39 @@ function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Close the mobile menu on Escape, and when the screen grows past the breakpoint.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const close = () => setMenuOpen(false);
+    const onKey = (e) => e.key === "Escape" && close();
+    const onResize = () => desktop.matches && close();
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onResize);
+    };
+  }, [menuOpen]);
+
   return (
     <header
       className={cn(
         "sticky top-0 z-40 border-b transition-colors duration-300",
-        scrolled ? "border-border bg-background/75 backdrop-blur-xl" : "border-transparent",
+        menuOpen
+          ? "border-border bg-background"
+          : scrolled
+            ? "border-border bg-background/75 backdrop-blur-xl"
+            : "border-transparent",
       )}
     >
       <Container className="flex h-14 items-center justify-between gap-4">
-        <a href="#top" className="group flex items-center gap-2 text-sm font-semibold tracking-tight">
-          <span className="grid size-7 place-items-center rounded-md bg-gradient-to-br from-brand to-brand-2 font-mono text-xs text-white shadow-sm shadow-brand/30 transition-transform duration-300 group-hover:rotate-6">
+        <a
+          href="#top"
+          onClick={() => setMenuOpen(false)}
+          className="group flex items-center gap-2 text-sm font-semibold tracking-tight"
+        >
+          <span className="grid size-8 place-items-center rounded-md bg-gradient-to-br from-brand to-brand-2 font-mono text-xs text-white shadow-sm shadow-brand/30 transition-transform duration-300 group-hover:rotate-6 sm:size-7">
             FS
           </span>
           <span className="hidden sm:inline">{profile.shortName}</span>
@@ -153,15 +179,49 @@ function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-1">
-          <ThemeToggle />
-          <Button size="sm" asChild>
-            <ExternalLink href={profile.links.cv}>
+          <ThemeToggle className="size-10 sm:size-8" />
+          <Button size="sm" className="h-9 px-3 sm:h-7 sm:px-2.5" asChild>
+            <ExternalLink href={profile.links.resume}>
               <Download data-icon="inline-start" />
-              CV
+              Resume
             </ExternalLink>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-10 md:hidden"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </Button>
         </div>
       </Container>
+
+      {menuOpen && (
+        <nav
+          id="mobile-menu"
+          className="absolute inset-x-0 top-full border-b bg-background shadow-lg animate-in fade-in slide-in-from-top-2 duration-200 md:hidden"
+        >
+          <Container className="py-2">
+            <ul>
+              {nav.map((item) => (
+                <li key={item.href} className="border-b border-border/60 last:border-0">
+                  <a
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex h-12 items-center text-base font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </nav>
+      )}
       <ScrollProgress />
     </header>
   );
@@ -170,7 +230,7 @@ function SiteHeader() {
 function SiteFooter() {
   return (
     <footer className="border-t py-8">
-      <Container className="flex flex-col items-center justify-between gap-3 text-sm text-muted-foreground sm:flex-row">
+      <Container className="flex flex-col items-center justify-between gap-3 text-center text-sm text-muted-foreground sm:flex-row sm:text-left">
         <p>
           © {new Date().getFullYear()} {profile.name}
         </p>
@@ -205,15 +265,15 @@ function Hero() {
   return (
     <section id="top" className="relative isolate -mt-14 pt-14">
       <HeroBackground />
-      <Container className="py-20 sm:py-28">
-        <div className="grid items-center gap-14 lg:grid-cols-[1.15fr_1fr]">
-          <div>
+      <Container className="py-12 sm:py-28">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+          <div className="min-w-0">
             <Reveal>
               <Badge
                 variant="outline"
-                className="h-7 gap-2 bg-background/60 px-3 text-muted-foreground backdrop-blur"
+                className="h-auto min-h-7 gap-2 bg-background/60 px-3 py-1 text-left whitespace-normal text-muted-foreground backdrop-blur"
               >
-                <span className="relative flex size-2">
+                <span className="relative flex size-2 shrink-0">
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
                   <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
                 </span>
@@ -242,19 +302,24 @@ function Hero() {
             </Reveal>
 
             <Reveal delay={320} className="mt-8 flex flex-wrap items-center gap-2">
-              <Button size="lg" className="shadow-lg shadow-brand/20" asChild>
+              <Button size="lg" className="h-11 flex-auto shadow-lg shadow-brand/20 sm:h-9 sm:flex-none" asChild>
                 <a href="#contact">
                   <Mail data-icon="inline-start" />
                   Get in touch
                 </a>
               </Button>
-              <Button size="lg" variant="outline" className="bg-background/60 backdrop-blur" asChild>
-                <ExternalLink href={profile.links.cv}>
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-11 flex-auto bg-background/60 backdrop-blur sm:h-9 sm:flex-none"
+                asChild
+              >
+                <ExternalLink href={profile.links.resume}>
                   <Download data-icon="inline-start" />
-                  Download CV
+                  Download Resume
                 </ExternalLink>
               </Button>
-              <span className="flex items-center">
+              <span className="-ml-2 flex items-center sm:ml-0">
                 <IconLink href={profile.links.linkedin} label="LinkedIn">
                   <LinkedInIcon className="size-4" />
                 </IconLink>
@@ -275,17 +340,17 @@ function Hero() {
             </Reveal>
           </div>
 
-          <Reveal delay={250}>
+          <Reveal delay={250} className="min-w-0">
             <AgentTerminal />
           </Reveal>
         </div>
 
         <Reveal delay={150}>
-          <dl className="mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border/60 shadow-sm sm:grid-cols-4">
+          <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border/60 shadow-sm sm:grid-cols-4">
             {stats.map((stat) => (
-              <div key={stat.label} className="bg-background/70 p-5 backdrop-blur-md">
+              <div key={stat.label} className="bg-background/70 p-4 backdrop-blur-md sm:p-5">
                 <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-                <dd className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+                <dd className="mt-1 text-xl font-semibold tracking-tight sm:text-3xl">
                   <CountUp value={stat.value} />
                 </dd>
               </div>
@@ -301,7 +366,7 @@ function IconLink({ href, label, children }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button size="icon-lg" variant="ghost" asChild>
+        <Button size="icon-lg" variant="ghost" className="size-11 sm:size-9" asChild>
           <ExternalLink href={href} aria-label={label}>
             {children}
           </ExternalLink>
@@ -329,7 +394,7 @@ function WorkflowSteps() {
   return (
     <ol
       ref={ref}
-      className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-4"
+      className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-4"
     >
       {workflow.map((item, i) => {
         const on = i === active && !reduced;
@@ -386,7 +451,7 @@ function AiNative() {
         <WorkflowSteps />
       </Reveal>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {aiPractices.map((item, i) => {
           const Icon = practiceIcons[item.icon];
           return (
@@ -432,7 +497,7 @@ function Impact() {
       title="Impact at PortPos"
       description="Portonics' payment gateway: around 300M BDT a month across 500+ merchants and 10M+ users."
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {impact.map((item, i) => (
           <Reveal key={item.title} delay={i * 90}>
             <SpotlightCard>
@@ -459,10 +524,10 @@ function Impact() {
 function Experience() {
   return (
     <Section id="experience" eyebrow="Career" title="Experience">
-      <ol className="relative space-y-14 border-l border-border pl-8">
+      <ol className="relative space-y-12 border-l border-border pl-6 sm:space-y-14 sm:pl-8">
         {experience.map((job, index) => (
           <Reveal as="li" key={job.company} className="relative">
-            <span className="absolute top-1.5 -left-[37px] flex size-2.5">
+            <span className="absolute top-1.5 -left-[29px] flex size-2.5 sm:-left-[37px]">
               {index === 0 && (
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-50" />
               )}
@@ -481,7 +546,7 @@ function Experience() {
                   {job.company} · {job.location}
                 </p>
               </div>
-              <p className="font-mono text-xs text-muted-foreground">{job.period}</p>
+              <p className="shrink-0 font-mono text-xs text-muted-foreground">{job.period}</p>
             </div>
 
             {job.summary && (
@@ -491,7 +556,7 @@ function Experience() {
             )}
 
             {job.groups && (
-              <div className="mt-6 grid gap-x-10 gap-y-7 md:grid-cols-2">
+              <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-7 md:grid-cols-2">
                 {job.groups.map((group) => (
                   <div key={group.title}>
                     <h4 className="text-sm font-medium">{group.title}</h4>
@@ -513,12 +578,12 @@ function Experience() {
         ))}
       </ol>
 
-      <Reveal className="mt-16">
+      <Reveal className="mt-12 sm:mt-16">
         <h3 className="flex items-center gap-2 text-sm font-medium">
           <GraduationCap className="size-4 text-brand" />
           Education
         </h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {education.map((item) => (
             <SpotlightCard key={item.degree} size="sm">
               <CardHeader>
@@ -545,7 +610,7 @@ function Stack() {
           {stack.map((group) => (
             <div
               key={group.title}
-              className="group grid gap-3 p-5 transition-colors hover:bg-muted/40 sm:grid-cols-[180px_1fr] sm:items-center"
+              className="group grid grid-cols-1 gap-3 p-4 transition-colors sm:p-5 hover:bg-muted/40 sm:grid-cols-[180px_1fr] sm:items-center"
             >
               <h3 className="flex items-center gap-2 text-sm font-medium">
                 <span className="size-1.5 rounded-full bg-muted-foreground/40 transition-colors group-hover:bg-brand" />
@@ -610,9 +675,9 @@ function Contact() {
       tint: "text-foreground bg-foreground/5",
     },
     {
-      label: "Résumé",
-      value: "Download CV (PDF)",
-      href: profile.links.cv,
+      label: "Resume",
+      value: "Download Resume (PDF)",
+      href: profile.links.resume,
       icon: <Download className="size-4" />,
       tint: "text-brand bg-brand/10",
     },
@@ -629,7 +694,7 @@ function Contact() {
       <Reveal className="relative">
         <div
           aria-hidden="true"
-          className="absolute -inset-x-10 -inset-y-8 -z-10 rounded-[3rem] bg-gradient-to-r from-brand/20 via-fuchsia-400/10 to-brand-2/20 blur-3xl"
+          className="absolute -inset-x-4 -inset-y-8 -z-10 rounded-[3rem] sm:-inset-x-10 bg-gradient-to-r from-brand/20 via-fuchsia-400/10 to-brand-2/20 blur-3xl"
         />
         <div className="gradient-ring">
           <div className="gradient-ring-inner relative overflow-hidden">
@@ -637,9 +702,9 @@ function Contact() {
               aria-hidden="true"
               className="bg-grid absolute inset-0 opacity-40 [mask-image:linear-gradient(to_right,#000,transparent_60%)]"
             />
-            <div className="relative grid md:grid-cols-[1.15fr_1fr]">
+            <div className="relative grid grid-cols-1 md:grid-cols-[1.15fr_1fr]">
               {/* Email */}
-              <div className="flex flex-col justify-center p-6 sm:p-8">
+              <div className="flex min-w-0 flex-col justify-center p-5 sm:p-8">
                 <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-2 text-white shadow-md shadow-brand/30">
                   <Mail className="size-5" />
                 </span>
@@ -662,7 +727,7 @@ function Contact() {
                     onClick={copyEmail}
                     aria-label={copied ? "Email copied" : "Copy email address"}
                     className={cn(
-                      "w-[5.5rem] shrink-0 transition-colors",
+                      "h-9 w-[5.5rem] shrink-0 transition-colors sm:h-7",
                       copied && "text-emerald-600 dark:text-emerald-400",
                     )}
                   >
@@ -676,7 +741,7 @@ function Contact() {
                 </div>
 
                 <div className="mt-4">
-                  <Button size="lg" className="shadow-lg shadow-brand/20" asChild>
+                  <Button size="lg" className="h-11 w-full shadow-lg shadow-brand/20 sm:h-9 sm:w-auto" asChild>
                     <a href={`mailto:${profile.email}`}>
                       Send an email
                       <ArrowUpRight data-icon="inline-end" />
@@ -695,16 +760,16 @@ function Contact() {
                     <li key={c.label}>
                       <ExternalLink
                         href={c.href}
-                        className="group flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-muted/60"
+                        className="group flex min-h-14 items-center gap-3 rounded-lg p-3 transition-colors hover:bg-muted/60"
                       >
                         <span className={cn("grid size-9 shrink-0 place-items-center rounded-lg", c.tint)}>
                           {c.icon}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-medium">{c.label}</span>
-                          <span className="block truncate text-sm text-muted-foreground">{c.value}</span>
+                          <span className="block text-sm break-words text-muted-foreground">{c.value}</span>
                         </span>
-                        <ArrowUpRight className="size-4 text-muted-foreground transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+                        <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
                       </ExternalLink>
                     </li>
                   ))}

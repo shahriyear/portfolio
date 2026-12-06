@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const media = () => window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -12,7 +13,7 @@ function currentTheme() {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ className }) {
   const [theme, setTheme] = useState(currentTheme);
 
   // Follow the system theme until the visitor picks one themselves.
@@ -41,7 +42,7 @@ export function ThemeToggle() {
       size="icon"
       aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
       onClick={toggle}
-      className="overflow-hidden"
+      className={cn("overflow-hidden", className)}
     >
       <span key={theme} className="animate-in duration-500 fade-in spin-in-90 zoom-in-50">
         {theme === "dark" ? <Sun /> : <Moon />}

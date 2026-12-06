@@ -14,7 +14,7 @@ export const profile = {
     linkedin: "https://linkedin.com/in/shahriyear",
     github: "https://github.com/shahriyear",
     whatsapp: "https://wa.me/8801749798295",
-    cv: "https://drive.google.com/file/d/1tbTMdxOq-ms2dJKiJddyApTMIzLjhxkB/view?usp=sharing",
+    resume: "https://drive.google.com/file/d/1tbTMdxOq-ms2dJKiJddyApTMIzLjhxkB/view?usp=sharing",
   },
 };
 
