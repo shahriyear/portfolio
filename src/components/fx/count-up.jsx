@@ -10,11 +10,15 @@ function parse(value) {
   return { prefix, target: parseFloat(number), suffix, decimals };
 }
 
+/**
+ * Shows the real value from the start, so screen readers, print and page captures get it.
+ * Counts up from zero only once the number scrolls into view.
+ */
 export function CountUp({ value, duration = 1400 }) {
   const parsed = parse(value);
   const [ref, inView] = useInView();
   const reduced = useReducedMotion();
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(1);
 
   useEffect(() => {
     if (!parse(value) || !inView || reduced) return;
@@ -34,9 +38,12 @@ export function CountUp({ value, duration = 1400 }) {
   const current = (parsed.target * progress).toFixed(parsed.decimals);
   return (
     <span ref={ref} className="tabular-nums">
-      {parsed.prefix}
-      {current}
-      {parsed.suffix}
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true">
+        {parsed.prefix}
+        {current}
+        {parsed.suffix}
+      </span>
     </span>
   );
 }

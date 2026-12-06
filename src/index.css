@@ -160,6 +160,10 @@
   to { transform: translateX(-50%); }
 }
 
+@keyframes fade-up {
+  from { opacity: 0; translate: 0 12px; }
+}
+
 @keyframes spin-angle {
   to { --angle: 360deg; }
 }
@@ -258,6 +262,10 @@
     opacity: 1;
   }
 
+  .fade-up {
+    animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .marquee-track {
     animation: marquee 45s linear infinite;
   }
@@ -268,6 +276,30 @@
 
 ::selection {
   background: color-mix(in oklch, var(--brand) 25%, transparent);
+}
+
+/* Printing or saving as PDF: show everything, whether or not it has been scrolled to. */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+    transition: none !important;
+  }
+  .fade-up {
+    animation: none !important;
+  }
+  .grain::after {
+    display: none;
+  }
+  /* Browsers drop backgrounds when printing, which would leave gradient text invisible. */
+  .text-gradient,
+  .text-fade {
+    background: none !important;
+    color: var(--foreground) !important;
+  }
+  [data-slot="card"] {
+    break-inside: avoid;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -30,7 +30,7 @@ import { AgentTerminal } from "@/components/fx/agent-terminal";
 import { CountUp } from "@/components/fx/count-up";
 import { Marquee } from "@/components/fx/marquee";
 import { NetworkCanvas } from "@/components/fx/network-canvas";
-import { Reveal } from "@/components/fx/reveal";
+import { FadeIn, Reveal } from "@/components/fx/reveal";
 import { ScrollProgress } from "@/components/fx/scroll-progress";
 import { SpotlightCard } from "@/components/fx/spotlight-card";
 import { useInView, useReducedMotion } from "@/hooks/use-motion";
@@ -245,13 +245,13 @@ function SiteFooter() {
 function HeroBackground() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <div className="aurora-blob -top-40 -left-32 size-[34rem] bg-brand/25 dark:bg-brand/20" />
+      <div className="aurora-blob -top-40 -left-32 size-[34rem] bg-brand/25 dark:bg-brand/40" />
       <div
-        className="aurora-blob top-10 -right-40 size-[30rem] bg-brand-2/25 dark:bg-brand-2/15"
+        className="aurora-blob top-10 -right-40 size-[30rem] bg-brand-2/25 dark:bg-brand-2/30"
         style={{ animationDelay: "-6s", animationDuration: "22s" }}
       />
       <div
-        className="aurora-blob -bottom-48 left-1/3 size-[26rem] bg-fuchsia-400/15 dark:bg-fuchsia-500/10"
+        className="aurora-blob -bottom-48 left-1/3 size-[26rem] bg-fuchsia-400/15 dark:bg-fuchsia-500/20"
         style={{ animationDelay: "-12s", animationDuration: "26s" }}
       />
       <div className="bg-grid mask-radial absolute inset-0" />
@@ -268,7 +268,7 @@ function Hero() {
       <Container className="py-12 sm:py-28">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
           <div className="min-w-0">
-            <Reveal>
+            <FadeIn>
               <Badge
                 variant="outline"
                 className="h-auto min-h-7 gap-2 bg-background/60 px-3 py-1 text-left whitespace-normal text-muted-foreground backdrop-blur"
@@ -279,29 +279,29 @@ function Hero() {
                 </span>
                 {profile.availability}
               </Badge>
-            </Reveal>
+            </FadeIn>
 
-            <Reveal delay={80}>
+            <FadeIn delay={30}>
               <h1 className="text-fade mt-6 pb-1 text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
                 {profile.name}
               </h1>
-            </Reveal>
+            </FadeIn>
 
-            <Reveal delay={160}>
+            <FadeIn delay={60}>
               <p className="mt-4 text-lg font-medium">
                 {profile.role}
                 <span className="text-muted-foreground"> · Payments & Fintech · PCI DSS · </span>
                 <span className="text-gradient">AI-Native Development</span>
               </p>
-            </Reveal>
+            </FadeIn>
 
-            <Reveal delay={240}>
+            <FadeIn delay={90}>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
                 {profile.summary}
               </p>
-            </Reveal>
+            </FadeIn>
 
-            <Reveal delay={320} className="mt-8 flex flex-wrap items-center gap-2">
+            <FadeIn delay={120} className="mt-8 flex flex-wrap items-center gap-2">
               <Button size="lg" className="h-11 flex-auto shadow-lg shadow-brand/20 sm:h-9 sm:flex-none" asChild>
                 <a href="#contact">
                   <Mail data-icon="inline-start" />
@@ -330,22 +330,22 @@ function Hero() {
                   <WhatsAppIcon className="size-4" />
                 </IconLink>
               </span>
-            </Reveal>
+            </FadeIn>
 
-            <Reveal delay={400}>
+            <FadeIn delay={150}>
               <p className="mt-6 flex items-center gap-1.5 text-sm text-muted-foreground">
                 <MapPin className="size-4" />
                 {profile.location}
               </p>
-            </Reveal>
+            </FadeIn>
           </div>
 
-          <Reveal delay={250} className="min-w-0">
+          <FadeIn delay={80} className="min-w-0">
             <AgentTerminal />
-          </Reveal>
+          </FadeIn>
         </div>
 
-        <Reveal delay={150}>
+        <FadeIn delay={150}>
           <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border/60 shadow-sm sm:grid-cols-4">
             {stats.map((stat) => (
               <div key={stat.label} className="bg-background/70 p-4 backdrop-blur-md sm:p-5">
@@ -356,7 +356,7 @@ function Hero() {
               </div>
             ))}
           </dl>
-        </Reveal>
+        </FadeIn>
       </Container>
     </section>
   );
