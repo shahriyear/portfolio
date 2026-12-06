@@ -86,7 +86,7 @@ function Container({ className, children }) {
 
 function Section({ id, eyebrow, title, description, background, children }) {
   return (
-    <section id={id} className="relative isolate scroll-mt-20 py-16 sm:py-28">
+    <section id={id} className="relative isolate scroll-mt-[57px] py-16 sm:py-28">
       {background === "dots" && (
         <div aria-hidden="true" className="bg-dots mask-radial absolute inset-0 -z-10 opacity-70" />
       )}
